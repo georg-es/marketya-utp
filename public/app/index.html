@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketYa UTP - Marketplace en Tiempo Real</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">MarketYa UTP</a>
+        <div class="d-flex align-items-center gap-3 text-white">
+            <span id="ws-status" class="badge bg-secondary">WS: Desconectado</span>
+            <span id="user-badge" class="small d-none"></span>
+            <button id="btn-logout" class="btn btn-outline-light btn-sm d-none">Salir</button>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <div id="live-toast" class="alert alert-info d-none shadow-sm" role="alert"></div>
+
+    <!-- Login -->
+    <section id="auth-section" class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="card-title mb-3">Iniciar Sesion</h4>
+                    <form id="login-form">
+                        <div class="mb-3">
+                            <label class="form-label">Correo</label>
+                            <input type="email" id="login-email" class="form-control" value="comprador@marketplace.test" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contrasena</label>
+                            <input type="password" id="login-pass" class="form-control" value="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                    </form>
+                    <hr>
+                    <p class="small text-muted mb-2">Accesos rapidos de demostracion (clave: <code>password</code>):</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm btn-outline-secondary quick-login" data-email="comprador@marketplace.test">Comprador</button>
+                        <button class="btn btn-sm btn-outline-secondary quick-login" data-email="vendedor@marketplace.test">Vendedor</button>
+                        <button class="btn btn-sm btn-outline-secondary quick-login" data-email="mensajero@marketplace.test">Mensajero</button>
+                        <button class="btn btn-sm btn-outline-secondary quick-login" data-email="admin@marketplace.test">Admin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Panel Comprador -->
+    <section id="panel-comprador" class="d-none">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h5 class="mb-3">Catalogo en Vivo (stock actualizado por WebSocket)</h5>
+                <div id="catalogo-grid" class="row g-3"></div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold">Carrito</h6>
+                        <ul id="carrito-lista" class="list-group list-group-flush mb-3"></ul>
+                        <div class="mb-2">
+                            <label class="form-label small">Direccion de envio</label>
+                            <select id="select-direccion" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold mb-3">
+                            <span>Total:</span><span id="carrito-total">$0.00</span>
+                        </div>
+                        <button id="btn-crear-orden" class="btn btn-success w-100">Crear Orden</button>
+                    </div>
+                </div>
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="fw-bold">Mis Ordenes (Tiempo Real)</h6>
+                        <div id="comprador-ordenes" class="small"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Panel Vendedor -->
+    <section id="panel-vendedor" class="d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>Panel de Tienda (Ordenes en Vivo)</h5>
+            <button id="btn-recargar-vendedor" class="btn btn-sm btn-outline-primary">Actualizar</button>
+        </div>
+        <div class="table-responsive bg-white rounded shadow-sm p-3">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>#Orden</th><th>Comprador</th><th>Total</th><th>Estado</th><th>Accion</th></tr></thead>
+                <tbody id="vendedor-ordenes-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Panel Mensajero -->
+    <section id="panel-mensajero" class="d-none">
+        <h5 class="mb-3">Panel de Mensajeria / Despacho</h5>
+        <div class="table-responsive bg-white rounded shadow-sm p-3">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>#Orden</th><th>Tienda</th><th>Comprador</th><th>Estado</th><th>Accion</th></tr></thead>
+                <tbody id="mensajero-ordenes-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Panel Admin -->
+    <section id="panel-admin" class="d-none">
+        <h5 class="mb-3">Panel Administrador y Bitacora de Webhooks</h5>
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header fw-bold">Bitacora de Webhooks (Auditoria HMAC + Idempotencia)</div>
+                    <div class="table-responsive p-3">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead><tr><th>Evento ID</th><th>Tipo</th><th>Firma Valida</th><th>HTTP</th><th>Fecha</th></tr></thead>
+                            <tbody id="admin-webhooks-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header fw-bold">Todas las Ordenes</div>
+                    <div class="table-responsive p-3">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead><tr><th>#</th><th>Tienda</th><th>Comprador</th><th>Total</th><th>Estado</th></tr></thead>
+                            <tbody id="admin-ordenes-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

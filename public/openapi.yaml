@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: MarketYa UTP - API REST v1
+  version: 1.0.0
+  description: Marketplace en Tiempo Real en PHP puro (API REST, WebSockets y Webhooks).
+servers:
+  - url: http://localhost:8000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/v1/health:
+    get:
+      summary: Estado de la API
+      responses: { '200': { description: OK } }
+  /api/v1/auth/register:
+    post:
+      summary: Registrar usuario (Argon2id)
+      responses: { '201': { description: Creado }, '409': { description: Correo duplicado } }
+  /api/v1/auth/login:
+    post:
+      summary: Login y emision de JWT + refresh_token
+      responses: { '200': { description: OK }, '401': { description: Credenciales invalidas } }
+  /api/v1/auth/refresh:
+    post:
+      summary: Renovar access_token
+      responses: { '200': { description: OK } }
+  /api/v1/auth/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Perfil autenticado
+      responses: { '200': { description: OK } }
+  /api/v1/tiendas:
+    get:
+      summary: Listar tiendas
+      responses: { '200': { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crear tienda (vendedor/admin)
+      responses: { '201': { description: Creada } }
+  /api/v1/categorias:
+    get:
+      summary: Listar categorias
+      responses: { '200': { description: OK } }
+  /api/v1/productos:
+    get:
+      summary: Listar productos paginados
+      responses: { '200': { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crear producto (vendedor/admin)
+      responses: { '201': { description: Creado } }
+  /api/v1/productos/{id}:
+    get:
+      summary: Detalle de producto
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: OK }, '404': { description: No encontrado } }
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Actualizar producto y emitir StockActualizado
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Actualizado } }
+  /api/v1/direcciones:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar direcciones del comprador
+      responses: { '200': { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crear direccion
+      responses: { '201': { description: Creada } }
+  /api/v1/ordenes:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar ordenes por rol
+      responses: { '200': { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crear orden y descontar stock en vivo
+      responses: { '201': { description: PENDIENTE_PAGO }, '409': { description: Stock insuficiente } }
+  /api/v1/ordenes/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Detalle e historial de la orden
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: OK }, '403': { description: Denegado } }
+  /api/v1/ordenes/{id}/estado:
+    patch:
+      security: [{ bearerAuth: [] }]
+      summary: Transicion de estado (maquina de estados)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Actualizado }, '409': { description: Transicion invalida } }
+  /api/v1/ordenes/{id}/mensajes:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar chat de la orden
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Enviar mensaje por chat
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '201': { description: Enviado } }
+  /api/v1/admin/usuarios:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar usuarios (admin)
+      responses: { '200': { description: OK } }
+  /api/v1/admin/ordenes:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar todas las ordenes (admin)
+      responses: { '200': { description: OK } }
+  /api/v1/admin/webhooks:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Bitacora de webhooks (admin)
+      responses: { '200': { description: OK } }
+  /webhooks/pagos:
+    post:
+      summary: Webhook firmado HMAC-SHA256 de la pasarela
+      responses: { '200': { description: Procesado o idempotente }, '401': { description: Firma invalida } }

@@ -1,0 +1,14 @@
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.stock-flash {
+    animation: flashHighlight 1.2s ease;
+}
+@keyframes flashHighlight {
+    0% { background-color: #fff3cd; }
+    100% { background-color: transparent; }
+}
+.estado-badge {
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+}
