@@ -1,0 +1,15 @@
+/vendor/
+.env
+/storage/ratelimit/*.json
+.DS_Store
+.idea/
+.vscode/
+.phpunit.result.cache
+composer.phar
+scan.php
+completar_proyecto.php
+
+*.sh
+*.bat
+scan.php
+agregar_faltantes.php

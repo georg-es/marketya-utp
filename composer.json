@@ -1,0 +1,25 @@
+{
+    "name": "utp/marketplace-php",
+    "description": "Marketplace en Tiempo Real en PHP puro con API REST, WebSockets y Webhooks",
+    "type": "project",
+    "require": {
+        "php": ">=8.3",
+        "cboden/ratchet": "^0.4",
+        "firebase/php-jwt": "^6.10 || ^7.0",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0",
+        "phpstan/phpstan": "^1.11"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    }
+}
